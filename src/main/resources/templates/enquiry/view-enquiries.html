@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>View Enquiries</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Bootstrap CSS -->
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+
+<!-- FontAwesome -->
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+html, body {
+	overflow-x: hidden;
+}
+
+body {
+	background-color: #f8f9fa;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Fixed Navbar */
+.navbar {
+	position: fixed;
+	top: 0;
+	width: 100%;
+	z-index: 1030;
+}
+
+/* Main content */
+.main-content {
+	flex: 1;
+	padding-top: 80px;
+}
+
+/* Filter section */
+.filter-section {
+	background-color: #ffffff;
+	padding: 20px;
+	border-radius: 12px;
+	margin-bottom: 20px;
+	position: sticky;
+	top: 70px;
+	z-index: 1020;
+}
+
+/* Card */
+.card {
+	border-radius: 12px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+	margin-bottom: 20px;
+}
+
+/* Scrollable table */
+.table-container {
+	max-height: calc(100vh - 300px);
+	overflow-y: auto;
+}
+
+/* Sticky table header */
+.table thead th {
+	position: sticky;
+	top: 0;
+	background-color: #0d6efd;
+	color: #ffffff;
+	z-index: 1010;
+}
+
+.table-striped>tbody>tr:hover>* {
+	background-color: #e9f5ff !important;
+}
+
+.action-btns i {
+	cursor: pointer;
+}
+
+.navbar-brand {
+	font-weight: 600;
+}
+
+.navbar-nav .nav-link {
+	font-weight: 500;
+	margin-right: 15px;
+}
+
+/* Footer */
+footer {
+	margin-top: auto;
+}
+</style>
+</head>
+
+<body>
+
+	<!-- Navbar (UNCHANGED) -->
+	<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+		<div class="container">
+			<a class="navbar-brand" href="#">Counsellor Portal</a>
+			<button class="navbar-toggler" type="button"
+				data-bs-toggle="collapse" data-bs-target="#navbarNav">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+			<div class="collapse navbar-collapse ms-auto" id="navbarNav">
+				<ul class="navbar-nav ms-auto">
+					<li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a>
+					</li>
+					<li class="nav-item"><a class="nav-link active"
+						th:href="@{/enquiry/view-enquiries}">View Enquiries</a></li>
+					<li class="nav-item"><a class="nav-link" href="/enquiry/add">Add
+							Enquiry</a></li>
+					<li class="nav-item"><a class="nav-link" href="/logout">Logout</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</nav>
+
+	<!-- Main Content -->
+	<div class="container main-content">
+
+		<!-- Filter Section -->
+		<div class="filter-section">
+			<form th:action="@{/enquiry/view-enquiries}" method="get"
+				class="row g-3">
+				<div class="col-md-3">
+					<label class="form-label">Class Mode</label> <select
+						class="form-select" name="classMode">
+						<option th:value="${null}">All</option>
+						<option value="ONLINE">Online</option>
+						<option value="OFFLINE">Offline</option>
+					</select>
+				</div>
+
+				<div class="col-md-3">
+					<label class="form-label">Course</label> <select
+						class="form-select" name="courseId">
+						<option th:value="${null}">All Courses</option>
+						<option th:each="course : ${courses}"
+							th:value="${course.courseId}" th:text="${course.courseName}">
+						</option>
+					</select>
+				</div>
+
+				<div class="col-md-3">
+					<label class="form-label">Enquiry Status</label> <select
+						class="form-select" name="enqStatus">
+						<option th:value="${null}">All</option>
+						<option value="OPEN">Open</option>
+						<option value="ENROLLED">Enrolled</option>
+						<option value="LOST">Lost</option>
+					</select>
+				</div>
+
+				<div class="col-md-3 d-flex align-items-end">
+					<button type="submit" class="btn btn-primary w-100">Filter</button>
+				</div>
+			</form>
+		</div>
+
+		<!-- Table -->
+		<div class="card">
+			<div class="card-body p-0 table-container table-hover">
+				<table class="table table-striped mb-0">
+					<thead>
+						<tr>
+							<th>Sr. No</th>
+							<th>Student Name</th>
+							<th>Course</th>
+							<th>Class Mode</th>
+							<th>Status</th>
+							<th>Contact</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="enquiry, stat : ${enquiries}">
+							<td th:text="${stat.count}">1</td>
+							<td th:text="${enquiry.studentName}"></td>
+							<td th:text="${enquiry.courseName}"></td>
+							<td th:text="${enquiry.classMode}"></td>
+							<td><span
+								th:classappend="${enquiry.enquiryStatus == 'OPEN' ? 'badge bg-primary' :
+                                                   enquiry.enquiryStatus == 'ENROLLED' ? 'badge bg-success' :
+                                                   'badge bg-danger'}"
+								th:text="${enquiry.enquiryStatus}"> </span></td>
+							<td th:text="${enquiry.studentPhoneNumber}"></td>
+							<td class="action-btns"><a
+								th:href="@{/enquiry/update/{id}(id=${enquiry.enquiryId})}"
+								class="text-warning me-2"> <i
+									class="fa-solid fa-pen-to-square"></i>
+							</a> <a th:href="@{/enquiry/view/{id}(id=${enquiry.enquiryId})}"
+								class="text-info me-2"> <i class="fa-solid fa-eye"></i>
+							</a> <a th:href="@{/enquiry/delete/{id}(id=${enquiry.enquiryId})}"
+								class="text-danger"> <i class="fa-solid fa-trash"></i>
+							</a></td>
+						</tr>
+
+						<tr th:if="${#lists.isEmpty(enquiries)}">
+							<td colspan="7" class="text-center py-3">No enquiries found.</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- Footer -->
+	<footer class="bg-dark text-white text-center py-3">
+		<small>© 2025 Counsellor Portal</small>
+	</footer>
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

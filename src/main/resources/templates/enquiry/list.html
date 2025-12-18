@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Enquiries</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+
+        .page-wrapper {
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        /* Header Section */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        /* Buttons */
+        .btn-group-header {
+            display: flex;
+            gap: 10px;
+        }
+
+        .card-table {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            margin-bottom: 0;
+        }
+
+        thead th {
+            background-color: #f1f3f5;
+            font-size: 13px;
+            text-transform: uppercase;
+            color: #495057;
+            border-bottom: none;
+        }
+
+        tbody td {
+            font-size: 14.5px;
+            color: #212529;
+            vertical-align: middle;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .status-open {
+            background-color: #0d6efd;
+        }
+
+        .status-enrolled {
+            background-color: #198754;
+        }
+
+        .status-lost {
+            background-color: #dc3545;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 12px 0;
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .btn-group-header {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header Navbar -->
+<nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand" href="/dashboard">Counsellor Portal</a>
+</nav>
+
+<!-- Main Content -->
+<div class="page-wrapper">
+    <!-- Title + Buttons -->
+    <div class="page-header">
+        <div class="page-title">Enquiry List</div>
+        <div class="btn-group-header">
+            <a href="/dashboard" class="btn btn-outline-secondary btn-sm mx-1">Back to Dashboard</a>
+            <a href="/enquiry/add" class="btn btn-primary btn-sm">+ Add Enquiry</a>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card-table">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Sr No</th>
+                    <th>Student Name</th>
+                    <th>Course</th>
+                    <th>Class Mode</th>
+                    <th>Status</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="enquiry, stat : ${enquiries}">
+                    <td th:text="${stat.count}"></td>
+                    <td th:text="${enquiry.studentName}"></td>
+                    <td th:text="${enquiry.courseName}"></td>
+                    <td th:text="${enquiry.classMode}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend=" ${enquiry.enquiryStatus == 'OPEN'} ? 'status-open' : (${enquiry.enquiryStatus == 'ENROLLED'} ? 'status-enrolled' : 'status-lost')"
+                              th:text="${enquiry.enquiryStatus}">
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <a th:href="@{/enquiry/view/{id}(id=${enquiry.enquiryId})}" class="btn btn-outline-primary btn-sm"> View </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(enquiries)}">
+                    <td colspan="6" class="text-center text-muted py-4"> No enquiries found </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        &copy; 2025 Counsellor Portal. All rights reserved.
+    </div>
+</div>
+
+</body>
+</html>
